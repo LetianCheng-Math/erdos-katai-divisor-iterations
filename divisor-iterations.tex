@@ -1,0 +1,549 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=29mm,top=27mm,bottom=29mm,headheight=15pt]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amsthm,mathtools}
+\usepackage{amssymb,mathpazo}
+\usepackage{microtype,xcolor,fancyhdr}
+\definecolor{ink}{HTML}{153654}
+\definecolor{teal}{HTML}{05676A}
+\usepackage[colorlinks=true,linkcolor=teal,citecolor=teal,urlcolor=teal,
+ pdfauthor={Letian Cheng},pdftitle={Mean and maximal stopping times for the divisor function}]{hyperref}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{ink}Letian Cheng}
+\fancyhead[R]{\small\itshape\color{ink}Iterations of the divisor function}
+\fancyfoot[C]{\small\thepage}
+\renewcommand{\headrulewidth}{0.25pt}
+\newtheoremstyle{navy}{8pt}{7pt}{\itshape}{}{\bfseries\color{ink}}{.}{.5em}{}
+\theoremstyle{navy}
+\newtheorem{thm}{Theorem}
+\newtheorem{lem}[thm]{Lemma}
+\newtheorem{prop}[thm]{Proposition}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Prob}{\mathbb P}
+\newcommand{\M}{\mathcal M}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\sect}[1]{\section{\texorpdfstring{\color{ink}#1}{#1}}}
+\newcommand{\logstar}{\log^{*}}
+\setlength{\parindent}{1.25em}
+\setlength{\parskip}{1.4pt}
+\setlength{\emergencystretch}{1.6em}
+\raggedbottom
+\begin{document}
+\thispagestyle{plain}
+\begin{center}
+{\LARGE\bfseries\color{ink}Mean and maximal stopping times\\[4pt] for the divisor function\par}
+\vspace{9pt}
+{\large Letian Cheng\par}
+\vspace{3pt}
+{\small\color{teal}Research draft \enspace$\cdot$\enspace December 2026}
+\end{center}
+
+\begin{abstract}
+Let $K(n)$ be the number of times one must replace an integer $n>1$ by its
+number of positive divisors to reach $2$. We prove the conjecture of
+Erd\H{o}s and K\'atai that the mean of $K(n)$ up to $x$ is asymptotic to
+$\logstar x$. The estimate holds uniformly on intervals of length at least
+$\sqrt{x}$ in $[1,2x]$. We also bound all fixed absolute moments of the
+deviation. The proof groups the iterations in pairs and uses a sieve upper
+bound to pass from intervals at scale $X$ to intervals at scale $\log\log X$.
+A separate argument determines the maximum of $K(n)$ up to a bounded
+error, with leading coefficient $1/\log((1+\sqrt5)/2)$ on the
+$\log_3 x$ scale.
+\end{abstract}
+
+\sect{The conjecture}
+
+Write $d(n)=\sum_{a\mid n}1$ and $d_j=d^{\circ j}$, with $d_0(n)=n$.
+Since $2\le d(n)<n$ for $n>2$, the quantity
+\[
+ K(n)=\min\{j\ge 0:d_j(n)=2\}\qquad(n\ge2)
+\]
+is finite. We put $K(1)=0$ for convenience. For instance,
+$12\mapsto6\mapsto4\mapsto3\mapsto2$ gives $K(12)=4$.
+Let $\log_j$ denote the $j$-fold natural logarithm, with $\log_0 x=x$, and set
+\[
+ L(x)=\logstar x=\min\{j\ge0:\log_j x<1\}\qquad(x>0).
+\]
+
+In 1969 Erd\H{o}s and K\'atai \cite[Theorem 2]{EK} proved that
+$0<\limsup_{n\to\infty}K(n)/\log_3 n<\infty$. In the last paragraph of
+their paper \cite[p.~274]{EK} they conjectured that the mean of $K$ grows
+like $L$. Twenty years later Erd\H{o}s \cite[p.~11]{E} and
+Erd\H{o}s and Ivi\'c \cite[p.~15]{EI} noted the difficulty of estimating
+this sum. Our main result gives the leading coefficient and bounds the
+fluctuations.
+
+\begin{thm}\label{thm:main}
+Let $k=L(x)$ and $D(k)=1+\log\log(k+10)$. For each fixed $p\ge1$,
+uniformly over intervals $I$ of consecutive positive integers in $[1,2x]$
+with $|I|\ge\sqrt{x}$, we have
+\begin{equation}\label{eq:main}
+ \frac{1}{|I|}\sum_{n\in I}|K(n)-k|^p\ll_p D(k)^p.
+\end{equation}
+In particular,
+\begin{equation}\label{eq:mean}
+ \frac{1}{x}\sum_{2\le n\le x}K(n)
+   = L(x)+O\big(D(L(x))\big)\sim L(x).
+\end{equation}
+\end{thm}
+
+The number of iterations in this problem grows with $x$. For comparison,
+Ramanujan \cite[\S52]{R} studied large values of $d_2$ and $d_3$,
+and Erd\H{o}s and K\'atai \cite{EK4} determined the mean of $d_4$.
+Here a typical orbit has about $L(x)$ steps. In fact, by
+\eqref{eq:main}, $K(n)/L(n)\to1$ in natural density, since
+$L(x)-1\le L(n)\le L(x)$ for $\sqrt x\le n\le x$ and $x$ large.
+The longest orbits have about $\log_3 x/\log\rho$ steps,
+where $\rho$ is the golden ratio (Theorem~\ref{thm:max}).
+The proof of the mean estimate does not require this sharper maximum.
+
+\sect{Two steps at a time}\label{sec:two}
+
+If $v$ is squarefree, then $d(v)=2^{\omega(v)}$ and
+$d_2(v)=\omega(v)+1$, where $\omega$ counts distinct prime factors.
+For general $v$, let $s=s(v)$ be its largest squarefull divisor, the
+product of the exact prime powers $q^a\Vert v$ with $a\ge2$. We include
+$1$ among the squarefull numbers. To iterate the argument we allow an
+arbitrary integer multiplier $B\ge1$. Write
+\[
+ t=(v/s,B),\qquad u=v/(st),\qquad
+ d(Bst)=2^b w,\quad w\ \text{odd},\qquad B'=d(w).
+\]
+Here $(a,b)$ denotes the greatest common divisor. The integer $u$ is
+squarefree and coprime to $Bst$, even if $s$ and $B$ share prime factors.
+Consequently
+\begin{equation}\label{eq:identity}
+ d(Bv)=2^{\omega(u)+b}w,\qquad d_2(Bv)=B'(\omega(u)+b+1).
+\end{equation}
+The new multiplier $B'$ and the shift $b+1$ depend only on $B,s,t$.
+
+For a nonnegative function $F$ on the positive integers, define
+\begin{equation}\label{eq:norm}
+ \M_X(F)=\sup_{B,I}\frac{1}{B|I|}\sum_{v\in I} F(Bv).
+\end{equation}
+The supremum runs over $B\ge1$ integral and intervals $I$ as in
+Theorem~\ref{thm:main}, with $x$ replaced by $X$. We write $\E_I$ and
+$\Prob_I$ for the uniform average and probability on $I$.
+
+\begin{prop}\label{prop:transfer}
+Let $Y=\log_2 X$, with $X$ sufficiently large. For each $B,I$ in
+\eqref{eq:norm} with $B\le Y$ there is a set $G\subset I$ such that
+\begin{align}
+ \Prob_I(v\notin G)&\ll Y^{-1/3}, \label{eq:bad}\\
+ K(Bv)&=2+K(d_2(Bv))\quad(v\in G), \label{eq:rec}\\
+ \frac1B\E_I\!\left[\one_G(v) F(d_2(Bv))\right]&\le C\M_Y(F)
+       \quad(F\ge0), \label{eq:push}
+\end{align}
+where $C$ is absolute.
+\end{prop}
+
+The factor $1/B$ allows us to sum over the multipliers in
+\eqref{eq:identity}. The constant $C$ may exceed one. After $j$ applications
+we can lose a factor $C^j$, so we end the iteration while the remaining
+scale is still large. We apply the proposition only to the part of the
+deviation that exceeds a fixed multiple of $D(k)$. This keeps $C^j$ out
+of the main term.
+
+
+\sect{A local estimate for the number of prime factors}\label{sec:local}
+
+We need an upper bound on the individual probabilities for $\omega(u)$.
+Local Hardy--Ramanujan bounds in short intervals are available in greater
+generality, for example in Tenenbaum \cite[Theorem~1]{T}. We give an
+elementary proof of the precise form used here. It controls the sum of
+the largest weights in consecutive blocks of length about $\sqrt{Y}$.
+
+\begin{lem}\label{lem:local}
+For $X$ sufficiently large and $Y=\log_2 X$ there are weights $W_j\ge0$
+on $\mathbb Z$ satisfying, for an absolute $c>0$,
+\begin{align}
+ \sum_j W_j&\ll 1,&
+ \sum_j |W_j-W_{j-1}|&\ll Y^{-1/2},&
+ \sum_{|j-Y|>Y/2}W_j&\ll e^{-cY}. \label{eq:weights}
+\end{align}
+For every real interval $J\subset(0,2X]$ of length $h\ge X^{1/3}$,
+\begin{equation}\label{eq:local}
+ \#\{u\in J:u>X^{1/8},\ u\ \text{squarefree},\ \omega(u)=j\}
+ \ \ll h W_j .
+\end{equation}
+The weights are independent of $J$.
+\end{lem}
+
+\begin{proof}
+We first recall the elementary upper sieve bound. In any interval of
+length $H$, the number of positive integers with no prime divisor
+$\le z$, for $z>1$, is
+\begin{equation}\label{eq:sieve}
+ \ll H/\log(2z)+z^4.
+\end{equation}
+Indeed, let $\mu$ and $\varphi$ be the M\"obius and Euler functions, and put
+\[
+ G_z=\sum_{r\le z}\frac{\mu^2(r)}{\varphi(r)},\qquad
+ \lambda_d=\frac{d}{G_z}
+     \sum_{\substack{r\le z\\d\mid r}}\frac{\mu(r/d)\mu(r)}{\varphi(r)}
+       \quad(d\le z).
+\]
+Then $\lambda_1=1$, $|\lambda_d|\le d$, and
+$\sum_{d\le z,\,r\mid d}\lambda_d/d=\mu(r)/(\varphi(r)G_z)$ for $r\le z$.
+Majorize the indicator by $(\sum_{d\mid n,\,d\le z}\lambda_d)^2$.
+The sum of the rounding errors is $O(z^4)$, and the coefficient of $H$ is
+\[
+ \sum_{d,e\le z}\frac{\lambda_d\lambda_e}{[d,e]}
+ =\sum_{r\le z}\varphi(r)
+   \left(\sum_{\substack{d\le z\\r\mid d}}\frac{\lambda_d}{d}\right)^2
+ =G_z^{-1},
+\]
+where $[d,e]$ is the least common multiple. Writing every integer as a
+square times a squarefree integer gives
+$\sum_{n\le z}1/n\le \zeta(2)\sum_{r\le z}\mu^2(r)/r\le\zeta(2)G_z$.
+This proves \eqref{eq:sieve}.
+
+Now list the prime factors of $u$ in increasing order. Take the longest
+initial segment with product $a\le X^{1/8}$, allowing $a=1$. The next
+prime $q$ exists since $u>X^{1/8}$. Choose $r=1$ if $q>\sqrt X$.
+Otherwise take the power of two $r\ge2$ for which
+\[
+ X^{1/(2r)}<q\le X^{1/r}.
+\]
+In both cases $u/a$ has at most $4r$ prime factors, since
+$u\le2X$ and its least prime exceeds $X^{1/(2r)}$. Thus
+$j-4r\le\omega(a)\le j$. Also $aq>X^{1/8}$, so when $r\ge16$ we have
+$a>X^{1/16}$.
+
+For each $a$ and $r$, apply \eqref{eq:sieve} to $u/a$ in $J/a$ with
+$z=\min(X^{1/32},X^{1/(4r)})$. Since $h/a\ge X^{5/24}$ and
+$z^4\le X^{1/8}$, the number of choices is $\ll rh/(a\log X)$.
+We claim that, for fixed $r$ and $\ell\ge0$, the admissible $a$ satisfy
+\begin{equation}\label{eq:rankin}
+ \sum_{\omega(a)=\ell}^{\rm adm}\frac1a
+   \ll e^{-r/16}\frac{(Y+C_0)^\ell}{\ell!}
+\end{equation}
+with an absolute $C_0>0$. For $r<16$ this follows by expanding the
+$\ell$-th power of $\sum_{p\le2X}1/p$ and using Mertens' estimate. For
+$r\ge16$ multiply each term by $(a/X^{1/16})^{r/\log X}\ge1$. Every
+prime factor of $a$ is at most $X^{1/r}$, and
+\[
+ \sum_{p\le X^{1/r}}\frac{p^{r/\log X}}p
+ \le \sum_{p\le X^{1/r}}\frac1p+
+     \frac{2r}{\log X}\sum_{p\le X^{1/r}}\frac{\log p}p
+ \le Y+C_0.
+\]
+Here we used $e^t\le1+2t$ on $[0,1]$ and the classical Mertens estimates.
+Squarefreeness gives the factorial in \eqref{eq:rankin}.
+
+Let $\lambda=Y+C_0$ and let $P_\ell=e^{-\lambda}\lambda^\ell/\ell!$
+for $\ell\ge0$, extended by zero to negative indices. Since
+$e^\lambda=e^{C_0}\log X$, the preceding bounds give \eqref{eq:local} with
+\begin{equation}\label{eq:W}
+ W_j=\sum_{r=1,2,4,\ldots}r e^{-r/16}
+          \sum_{i=0}^{4r}P_{j-i}.
+\end{equation}
+The coefficients of these translates have bounded sum. A Poisson mass
+function is unimodal, so its total variation is twice its maximum,
+which is $O(Y^{-1/2})$ by Stirling's formula. Finally, the terms
+$r>Y/32$ have exponentially small total mass. For the remaining terms
+$i\le Y/8$, and $|j-Y|>Y/2$ implies $|j-i-\lambda|>Y/4$ for large $Y$.
+The exponential tail bound follows from the Poisson moment generating
+function $\exp(\lambda(e^t-1))$ by taking a small fixed $t$ of either sign.
+This proves \eqref{eq:weights}.
+\end{proof}
+
+
+\sect{Proof of the two-step estimate}
+
+\begin{lem}\label{lem:sq}
+For intervals $I$ in \eqref{eq:norm} and $U\ge1$,
+\[
+ \Prob_I(s(v)>U)\ll U^{-1/3}+X^{-1/6},
+ \qquad \E_I\omega(v)\ll 1+\log_2 X.
+\]
+\end{lem}
+
+\begin{proof}
+Write $H=|I|$. If $s(v)>U$, some $a>U^{1/3}$ satisfies $a^2\mid v$.
+Indeed, $\lfloor e/2\rfloor\ge e/3$ for each prime exponent $e\ge2$.
+For $a\le X^{1/3}$, summing $H/a^2+1$ gives
+$O(HU^{-1/3}+X^{1/3})$. For larger $a$ write $v=a^2 m$ with
+$m\le 2X^{1/3}$. For each $m$ the number of possible $a$ is at most
+$1+H/(2mX^{1/3})$ by the spacing of the squares. These terms sum to
+$O(X^{1/3}+HX^{-1/3}\log X)$. Divide by $H\ge\sqrt X$.
+For the second bound count multiples of the primes up to $\sqrt X$,
+using Mertens' estimate. Each $v\le2X$ has at most two larger prime
+factors for large $X$.
+\end{proof}
+
+\begin{proof}[Proof of Proposition~\ref{prop:transfer}]
+Keep the notation of \eqref{eq:identity}. Let $G$ consist of the $v\in I$
+with
+\[
+ s\le Y,\qquad u>X^{1/8},\qquad Y/2\le\omega(u)\le3Y/2.
+\]
+The last condition gives $d(Bv)>2$, hence \eqref{eq:rec}.
+By Lemma~\ref{lem:sq}, the first condition fails with probability
+$O(Y^{-1/3})$. With $s\le Y$ and $t\mid B\le Y$, failure of the second
+forces $v\le Y^2 X^{1/8}$, a negligible fraction of $I$.
+
+Write $I=(a,a+H]\cap\mathbb Z$ with $a\ge0$ integral. For any fixed $s,t$
+as above, the interval $(a/(st),(a+H)/(st)]$ has length $H/(st)\ge
+\sqrt X/Y^2\ge X^{1/3}$. We can drop the coprimality constraints when
+counting $u$ for an upper bound. Lemma~\ref{lem:local} gives
+\begin{equation}\label{eq:each}
+ \Prob_I(s(v)=s,\ (v/s,B)=t,\ u>X^{1/8},\ \omega(u)=j)
+       \ll \frac{W_j}{st}.
+\end{equation}
+The sum of $1/s$ over squarefull $s$ converges. Indeed, for every
+$\sigma>1/2$,
+\[
+ \sum_{s\ {\rm squarefull}}s^{-\sigma}
+ \le \sum_{a,b\ge1}(a^2b^3)^{-\sigma}<\infty.
+\]
+The tail bound in \eqref{eq:weights} and $\sum_{t\mid B}1/t\le1+\log Y$
+now give \eqref{eq:bad}.
+
+For fixed $B,s,t$, put $m=\lceil\sqrt Y\rceil$ and divide the integers
+in $[Y/2,3Y/2]$ into consecutive blocks $J$ of length $m$, extending
+the last one to the right if needed. We have $b\ll\log Y$, since
+$2^b\le Bst\le Y^3$. Hence each $J+b+1$ is an admissible interval in
+$\M_Y$. By the variation bound,
+\[
+ m\sum_J\max_{j\in J} W_j
+ \le \sum_j W_j + m\sum_j|W_j-W_{j-1}|\ll1.
+\]
+For each block the sum of $F(B'(j+b+1))$ is at most $m B'\M_Y(F)$.
+Thus \eqref{eq:each} and \eqref{eq:identity} yield
+\[
+ \E_I[\one_G(v)F(d_2(Bv))]
+   \ll \M_Y(F)\sum_{\substack{s\le Y\\s\ {\rm squarefull}}}
+                     \sum_{t\mid B}\frac{B'}{st}.
+\]
+The elementary divisor bound $d(n)\ll n^{1/4}$ gives
+$B'=d(w)\le w\le d(Bst)\ll (Bst)^{1/4}$. It follows that the double
+sum is
+\[
+ \ll B^{1/4}\sum_{s\ {\rm squarefull}}s^{-3/4}
+               \sum_{t\mid B}t^{-3/4}
+ \ll B^{1/4}d(B)\ll B^{1/2}.
+\]
+Dividing by $B$ proves \eqref{eq:push}.
+\end{proof}
+
+
+\sect{Controlling the accumulated error}
+
+We use the worst-case estimate of Erd\H{o}s and K\'atai \cite[Theorem~2]{EK}
+in the form
+\begin{equation}\label{eq:worst}
+ K(n)\ll 1+\log_3(n+e^e).
+\end{equation}
+Here is a short proof of the upper bound. If $n=\prod q^{a_q}$, then
+the sum of the distinct prime divisors of $d(n)$ is at most
+$\sum_{q\mid n}(a_q+1)\le 2\log n/\log 2$. This uses the fact that the
+sum of the distinct prime divisors of an integer is at most that integer.
+Thus $\omega(d(n))\ll\sqrt{\log n}$. Since $d(n)\le n$,
+\[
+ \log d_2(n)
+ \le \omega(d(n))\log(1+\log n/\log 2)
+ \le (\log n)^{2/3}
+\]
+once $n$ is sufficiently large. Every two steps therefore reduce $\log_2 n$
+by a factor at most $2/3$ until a bounded range is reached. This proves
+\eqref{eq:worst}. In particular, if $v\le2X$ and $Y=\log_2 X$ is large,
+\begin{equation}\label{eq:crude}
+ K(Bv)\ll 1+\log Y+\log(2B).
+\end{equation}
+This follows by bounding $\log(Bv+e^e)$ by $2B\log(2X)$ before
+taking the next two logarithms.
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+Fix $p\ge1$, write $k=L(x)$, and take $x$ large. Start with $X_0=x$.
+At scale $X_i$ put $Y_i=\log_2 X_i$. As long as $Y_i>e^{k^2}$ take
+$X_{i+1}=Y_i$. Stop at the first index $J$ with $Y_J\le e^{k^2}$.
+Thus
+\begin{equation}\label{eq:end}
+ X_J>e^{k^2},\qquad
+ k-2J=L(X_J)\le 2+L(e^{k^2})\ll D(k).
+\end{equation}
+In fact $x>e^{k^2}$ for large $x$, since $k=L(x)\le 3+\log_2 x$
+for large $x$. Each step removes exactly two logarithms. The last bound
+uses $L(k^2)\le 3+\log_2(k^2)$.
+
+Choose an absolute constant $A$ sufficiently large, as specified below,
+and set
+\[
+ F_i(n)=\big(|2i+K(n)-k|-A D(k)\big)_+^p,\qquad
+ E_i=\M_{X_i}(F_i),
+\]
+where $z_+=\max(z,0)$. For $i<J$ and $Y=Y_i$, we claim
+\begin{equation}\label{eq:iter}
+ E_i\le C E_{i+1}+O_p\big((1+k+\log Y)^p Y^{-1/3}\big).
+\end{equation}
+Indeed, if $B\le Y$, then $F_i(Bv)=F_{i+1}(d_2(Bv))$ on the set $G$
+of Proposition~\ref{prop:transfer}. Apply \eqref{eq:push} there and use
+\eqref{eq:bad} and \eqref{eq:crude} on its complement. When $B>Y$, the
+whole average after division by $B$ is at most
+\[
+ \ll_p\frac{(1+k+\log Y+\log(2B))^p}{B}
+ \ll_p (1+k+\log Y)^p Y^{-1/2},
+\]
+which suffices. This proves \eqref{eq:iter}. Since $\log Y>k^2$,
+the error in \eqref{eq:iter} is $O_p(e^{-k^2/4})$, uniformly in $i$.
+
+It remains to control $E_J$. Write $X=X_J$ and $Y=Y_J$. If
+$B>e^{k^2}$, \eqref{eq:crude} and the same division by $B$ give a bound
+$O_p(e^{-k^2/3})$. Suppose $B\le e^{k^2}$. By Lemma~\ref{lem:sq},
+apart from a set of probability $O(e^{-k^2/6})$ on each $I$,
+\begin{equation}\label{eq:finalgood}
+ s(v)\le e^{k^2},\qquad \omega(v)\le e^{2k^2}.
+\end{equation}
+For the first inequality use $X>e^{k^2}$, and for the second apply
+Markov's inequality with $Y\le e^{k^2}$. Under \eqref{eq:finalgood},
+\[
+ B'\le d(Bst)\le Bst\le e^{3k^2},\qquad
+ b\le 3k^2/\log 2,\qquad \omega(u)\le\omega(v).
+\]
+Hence $d_2(Bv)\le e^{6k^2}$ by \eqref{eq:identity}. By \eqref{eq:worst},
+\[
+ K(Bv)\le 2+K(d_2(Bv))\ll 1+\log\log(k+10)=D(k).
+\]
+Together with \eqref{eq:end} this lets us fix an absolute $A$ for which
+$F_J(Bv)=0$ on \eqref{eq:finalgood}. On the exceptional set
+\eqref{eq:crude} gives $F_J(Bv)\ll_p(1+k^2)^p$. We conclude that
+$E_J\ll_p e^{-k^2/7}$.
+
+Taking $C\ge2$ in \eqref{eq:iter} and using $J\le k/2$ now gives
+\begin{equation}\label{eq:excess}
+ \M_x\!\left((|K-k|-A D(k))_+^p\right)
+ \ll_p C^{k/2}\big(e^{-k^2/7}+e^{-k^2/4}\big)
+ \ll_p e^{-k^2/8}.
+\end{equation}
+Taking $B=1$ and using $z^p\le2^{p-1}(a^p+(z-a)_+^p)$ for $z,a\ge0$
+proves \eqref{eq:main}. Taking $p=1$ and $I=[1,\lfloor x\rfloor]\cap
+\mathbb Z$ gives \eqref{eq:mean}, since $D(k)=o(k)$.
+\end{proof}
+
+
+\sect{The longest orbit}
+
+The distinction between an average and a maximum is especially large
+here. Theorem~2 of \cite{EK} gives the order of the maximum on the
+$\log_3 x$ scale. We can specify its leading coefficient with bounded
+additive error. This argument is independent of the estimates for the mean.
+
+\begin{thm}\label{thm:max}
+Let $\rho=(1+\sqrt5)/2$. Then
+\begin{equation}\label{eq:max}
+ \max_{2\le n\le x}K(n)=\frac{\log_3 x}{\log\rho}+O(1).
+\end{equation}
+\end{thm}
+
+\begin{proof}
+Let $F_0=0,F_1=1$ and $F_{i+2}=F_{i+1}+F_i$. We use $F_i\asymp\rho^i$
+for $i\ge1$. We prove that the least $\log_2 n$ among integers with
+$K(n)=r$ is of order $\rho^r$. Write $\Omega(m)$ for the number of
+prime factors of $m$ counted with multiplicity.
+
+\smallskip\noindent
+\textit{Construction.}
+Start with $m_0=2$, $m_1=3$. For $i\ge1$ list the prime factors of
+$m_i$ with repetition as $q_1,\ldots,q_{T_i}$, where $T_i=\Omega(m_i)$.
+Using the consecutive primes $p_\ell$, put
+\[
+ m_{i+1}=\prod_{\ell=1}^{T_i}p_\ell^{q_\ell-1}.
+\]
+Then $d(m_{i+1})=m_i$, so $K(m_i)=i$. This is the split construction
+used for fixed iterates in \cite[\S3]{EK}. For $i\ge2$ every prime
+factor of $m_i$ is at most $p_{T_{i-1}}$, whence
+$T_{i+1}\le T_i p_{T_{i-1}}$. By $p_h\ll h\log(2h)$ the numbers
+$y_i=\log(2T_i)$ satisfy
+\[
+ y_{i+1}\le y_i+y_{i-1}+O(\log(2+y_{i-1})).
+\]
+First $y_i\le C^i$ for some $C$, by induction. The error is therefore
+$O(i)$. Iterating the recurrence gives
+$y_r\ll \rho^r+\sum_{i=2}^{r-1}iF_{r-i}\ll\rho^r$.
+Since $\log m_r\le T_r\log p_{T_{r-1}}$, we have $\log_2 m_r\ll\rho^r$.
+
+\smallskip\noindent
+\textit{Lower bound for every inverse chain.}
+Suppose $K(n)=r$ and write $m_i=d_{r-i}(n)$ for $0\le i\le r$.
+Then $2=m_0<m_1<\cdots<m_r=n$. Put $z_i=\log_2 m_i$.
+Choose a sufficiently large absolute $i_0$, and take $r\ge i_0$.
+Choose $j\in[i_0,r]$ maximizing $z_j/\rho^j$. Thus
+\begin{equation}\label{eq:peak}
+ z_{j+s}\le \rho^s z_j\quad(0\le s\le r-j),\qquad
+ z_j\ge\log_2(i_0+2).
+\end{equation}
+If $j=r$, the desired lower bound is immediate. Otherwise
+$\Omega(m_{j+1})\ge\log m_j/\log 2$ since $d(m)\le2^{\Omega(m)}$.
+
+Suppose $j<i<r$ and $m_i$ has at least $M$ prime factors $\ge U$,
+counted with multiplicity, where $M,U>0$ are real. Write
+$m_{i+1}=\prod_p p^{\alpha_p}$. In $m_i=\prod_p(\alpha_p+1)$, each
+factor $\alpha_p+1$ has at most $C z_{i+1}$ prime factors counted with
+multiplicity, since $\alpha_p\le\log m_{i+1}/\log 2$. Thus at least
+$M/(Cz_{i+1})$ distinct $p$ have $\alpha_p+1$ divisible by a prime
+$\ge\max(U,2)$, so $\alpha_p\ge U/2$. At least half of those $p$ are
+$\ge M/(2Cz_{i+1})$.
+
+Starting with $U_1=1$, $M_1=\log m_j/\log 2$, it follows inductively
+that $m_{j+s}$ has at least $M_s$ prime factors $\ge U_s$, where
+\[
+ U_{s+1}=\frac{M_s}{4Cz_{j+s+1}},\qquad
+ M_{s+1}=U_s U_{s+1}\qquad(1\le s<r-j).
+\]
+In particular, with $a_s=\log M_s$, $a_0=0$, and
+$e_s=\log(4Cz_{j+s+1})$, we have $a_1=z_j-\log\log 2$,
+$a_2=a_1-e_1$ when defined, and
+\[
+ a_{s+1}=a_s+a_{s-1}-e_s-e_{s-1}\qquad(2\le s<r-j).
+\]
+By \eqref{eq:peak}, $e_s\ll 1+\log z_j+s$. Solving the recurrence
+with $e_0=0$ gives, uniformly for $1\le s\le r-j$,
+\[
+ a_s=F_s a_1-\sum_{\ell=1}^{s-1}F_{s-\ell}(e_\ell+e_{\ell-1})
+     \ge F_s\big(z_j-O(1+\log z_j)\big).
+\]
+Here $F_{s-\ell}/F_s\ll\rho^{-\ell}$. By choosing $i_0$ large enough
+we get $a_s\ge F_s z_j/2$. Finally $\log m_r\ge M_{r-j}\log 2$, so
+\[
+ z_r\ge a_{r-j}+\log\log 2\gg\rho^{r-j}z_j\gg\rho^r.
+\]
+The last inequality follows from the choice of $j$ by comparison
+with $i_0$. The two bounds for the least $\log_2 n$ give \eqref{eq:max}
+on taking logarithms and rounding $r$ to an integer.
+\end{proof}
+
+\begin{thebibliography}{9}\small
+\bibitem{E}
+P.~Erd\H{o}s,
+\href{https://users.renyi.hu/~p_erdos/1989-29.pdf\#page=11}{Ramanujan and I},
+in \emph{Number Theory, Madras 1987}, Lecture Notes in Mathematics
+\textbf{1395}, Springer, 1989, 1--17.
+
+\bibitem{EI}
+P.~Erd\H{o}s and A.~Ivi\'c,
+\href{https://users.renyi.hu/~p_erdos/1989-23.pdf\#page=3}{On the iterates of the enumerating function of finite Abelian groups},
+\emph{Bull. Acad. Serbe Sci. Arts Cl. Sci. Math. Natur. Sci. Math.}
+\textbf{17} (1989), 13--22.
+
+\bibitem{EK}
+P.~Erd\H{o}s and I.~K\'atai,
+\href{https://fq.math.ca/Scanned/7-3/erdos.pdf\#page=8}{On the growth of $d_k(n)$},
+\emph{Fibonacci Quart.} \textbf{7} (1969), 267--274.
+
+\bibitem{EK4}
+P.~Erd\H{o}s and I.~K\'atai,
+\href{https://users.renyi.hu/~p_erdos/1969-11.pdf}{On the sum $\sum d_4(n)$},
+\emph{Acta Sci. Math. (Szeged)} \textbf{30} (1969), 313--324.
+
+\bibitem{R}
+S.~Ramanujan,
+\href{https://ramanujan.sirinudi.org/Volumes/published/ram15.pdf\#page=66}{Highly composite numbers},
+\emph{Proc. London Math. Soc.} (2) \textbf{14} (1915), 347--409.
+
+\bibitem{T}
+G.~Tenenbaum,
+\href{https://tenenb.perso.math.cnrs.fr/PPP/omegas-conjoints.pdf}{Note sur les lois locales conjointes de la fonction nombre de facteurs premiers},
+\emph{J. Number Theory} \textbf{182} (2018), 88--95.
+\end{thebibliography}
+\end{document}

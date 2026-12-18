@@ -2,7 +2,7 @@
 
 **Letian Cheng** · Research draft · December 2026
 
-[Paper](divisor-iterations.pdf) · [LaTeX](divisor-iterations.tex) · [Finite checks](verify.py) · [Sources and proof checks](NOTES.md)
+[Paper](divisor-iterations.pdf) · [LaTeX](divisor-iterations.tex) · [Proof review](AUDIT.md) · [Lean scope and build](LEAN.md) · [Finite checks](verify.py) · [Sources](NOTES.md)
 
 Start with an integer above 1. Replace it by its number of positive divisors until it reaches 2. Let $K(n)$ count the steps. For example, $12 \to 6 \to 4 \to 3 \to 2$ takes four steps.
 
@@ -30,6 +30,6 @@ For the mean, two steps send a squarefree integer to one plus its number of dist
 
 ## Status and reproduction
 
-The arguments use classical unconditional estimates. The paper is a proposed proof for independent review. The checks cover finite identities and examples. The limiting arguments are in the paper and have not been formally verified.
+The paper proposes unconditional proofs for independent review. In Lean, the mean and interval moments follow from one explicit local distribution estimate in Sections 3–4. Proving that estimate in Lean remains open in this repository. The worst-case bound, terminal scale, finite sieve identities and parts of the maximum argument are checked independently. See [the exact statements](DivisorIterations/Reduction.lean) and [verification scope](LEAN.md).
 
 Run `python verify.py` with Python 3.10 or newer. No external packages are required. To rebuild the paper, run `pdflatex divisor-iterations.tex` twice in this directory.

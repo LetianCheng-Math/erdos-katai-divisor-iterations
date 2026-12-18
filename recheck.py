@@ -8,12 +8,16 @@ from pathlib import Path
 import re
 import shutil
 import subprocess
+import sys
 import tempfile
 
 ROOT = Path(__file__).resolve().parent
 LIB = "DivisorIterations"
 MODULES = """Orbit LogStar Transfer Excess Iteration Mean Worst Terminal Counting
-Squares PrimeSums Omega Reduction Sieve Inverse Heavy""".split()
+Squares PrimeSums Omega Reduction Sieve Inverse Heavy
+Mertens Rough SieveSize Poisson Rankin Prefix Local Assembly Blocks Bands
+DivisorBound Multiplier Roots Distribution ErdosKatai
+Tails Weights ShortIntervals Density""".split()
 STANDARD = {"propext", "Classical.choice", "Quot.sound"}
 
 
@@ -33,6 +37,7 @@ def main():
     with tempfile.TemporaryDirectory(prefix="divisor-check-") as tmp:
         target = Path(tmp)
         (target / LIB).mkdir()
+        shutil.copyfile(ROOT / "lean-toolchain", target / "lean-toolchain")
         env = dict(os.environ, LEAN_PATH=os.pathsep.join([tmp] + deps))
         for path in sources:
             content = (ROOT / path).read_text(encoding="utf-8")
@@ -59,6 +64,20 @@ def main():
         if not names or set(names) != seen:
             raise SystemExit(f"Unexpected axiom report. Missing {set(names) - seen}")
         print(f"OK. {len(sources)} files compiled and {len(seen)} axiom reports checked.")
+        if "--replay" in sys.argv[1:]:
+            # Replay the project's compiled declarations against their imports.
+            env.setdefault("LEAN_NUM_THREADS", "2")
+            check = subprocess.run(
+                ["leanchecker", "--verbose", LIB], cwd=target, env=env,
+                encoding="utf-8", stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+            )
+            print(check.stdout, end="", flush=True)
+            check.check_returncode()
+            expected = {LIB} | {LIB + "." + m for m in MODULES}
+            replayed = set(re.findall(r"replaying (\S+)", check.stdout))
+            if expected - replayed:
+                raise SystemExit(f"Missing kernel replays {expected - replayed}")
+            print(f"OK. Replayed {len(expected)} project modules.")
 
 
 if __name__ == "__main__":

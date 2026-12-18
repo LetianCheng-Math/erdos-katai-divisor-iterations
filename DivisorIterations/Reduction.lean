@@ -3,13 +3,13 @@ import DivisorIterations.Mean
 import DivisorIterations.Squares
 import DivisorIterations.Omega
 
-/-! The remaining analytic input is the good-set and block majorant from
-Sections 3–4. It contains no assertions about K or its moments. -/
+/-! The reduction uses the good set and block majorant from Sections 3–4.
+Distribution.lean proves the required estimate independently of K and its moments. -/
 noncomputable section
 namespace EK
 open Real Finset Filter
 
-/-- The sole unproved input to the mean theorem in this project. -/
+/-- The local estimate proved as EK.local_distribution in Distribution.lean. -/
 def LocalDistribution : Prop :=
   ∃ A X₀ : ℝ, 0 ≤ A ∧ ∀ X : ℝ, X₀ ≤ X → ∀ B : ℕ, 1 ≤ B → (B:ℝ) ≤ Y X →
     ∀ I, Window X I → ∃ G ⊆ I,

@@ -8,7 +8,9 @@ Start with an integer above 1. Replace it by its number of positive divisors unt
 
 In the [last paragraph of their 1969 paper, p. 274](https://fq.math.ca/Scanned/7-3/erdos.pdf#page=8), Paul Erdős and Imre Kátai conjectured that the mean grows like the number of successive natural logarithms needed to drop below 1. Write $L(x)$ for this iterated logarithm.
 
-## Results in the draft
+**Lean 4 verifies the mean conjecture unconditionally.** The [expanded theorem](DivisorIterations/ErdosKatai.lean#L58) defines both stopping times directly as minima. It includes all integers from 2 through the floor of a real endpoint. [Verification details](LEAN.md) explain how to check the proof.
+
+## Results
 
 **Theorem 1** gives the mean with leading coefficient one.
 
@@ -30,6 +32,8 @@ For the mean, two steps send a squarefree integer to one plus its number of dist
 
 ## Status and reproduction
 
-The paper proposes unconditional proofs for independent review. In Lean, the mean and interval moments follow from one explicit local distribution estimate in Sections 3–4. Proving that estimate in Lean remains open in this repository. The worst-case bound, terminal scale, finite sieve identities and parts of the maximum argument are checked independently. See [the exact statements](DivisorIterations/Reduction.lean) and [verification scope](LEAN.md).
+The formal proof includes the [short-interval estimates](DivisorIterations/ShortIntervals.lean), the [block cover](DivisorIterations/Distribution.lean), [Theorem 1](DivisorIterations/ErdosKatai.lean) and its [natural density corollary](DivisorIterations/Density.lean). The separate maximum result, Theorem 5, has a paper proof and several verified lemmas. Its full asymptotic is still outside the Lean proof.
+
+For the Lean build and kernel replay, see [LEAN.md](LEAN.md).
 
 Run `python verify.py` with Python 3.10 or newer. No external packages are required. To rebuild the paper, run `pdflatex divisor-iterations.tex` twice in this directory.

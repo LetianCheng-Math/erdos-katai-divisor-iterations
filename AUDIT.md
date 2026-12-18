@@ -1,6 +1,6 @@
 # Proof review
 
-This review concerns the [draft at 8bdd039](https://github.com/LetianCheng-Math/erdos-katai-divisor-iterations/blob/8bdd039077730a2744eb6ac57382e4c026836554/divisor-iterations.pdf). The two arguments are independent. I found no step requiring a change to either statement. The main point still needing a complete formal proof is the local distribution argument in Sections 3–4. [Lean coverage](LEAN.md) lists precisely what the checker establishes.
+This review concerns the [draft at 8bdd039](https://github.com/LetianCheng-Math/erdos-katai-divisor-iterations/blob/8bdd039077730a2744eb6ac57382e4c026836554/divisor-iterations.pdf). The two arguments are independent. I found no step requiring a change to either statement. The [Lean proof](LEAN.md) now includes the local distribution estimates and the unconditional mean theorem. The sharp maximum remains partially formalized.
 
 ## 1. Arithmetic of a pair of steps
 
@@ -38,6 +38,22 @@ $$
 $$
 
 Here $s=a^2 b^3$ with $b$ squarefree gives convergence. This constructs exactly the finite cover needed in Lean. Passing from that cover to a bound for every nonnegative function is checked separately.
+
+### How the formal proof implements Sections 3–4
+
+The [formal statement of Lemma 3](DivisorIterations/ShortIntervals.lean) uses weights on all of $\mathbb Z$. It gives a total mass at most $C$, variation at most $C/\sqrt Y$ and a tail at most $Ce^{-Y/1024}$. The bound applies to any finite set of qualifying integers in an interval of length $h\ge X^{1/3}$, with either endpoint allowed. It also covers the small values $u\le X^{1/8}$. When the entire prime product fits the prefix budget, take an empty remainder in band 1.
+
+In the other cases write $L_0=\log X$ and let $q$ be the first prime outside the prefix. Choose $r=\lceil L_0/\log q\rceil$. Then $L_0\le r\log q\le2L_0$. The number $i$ of remaining primes is at most $2r$. If $a$ is the prefix product, the inequality $aq>X^{1/8}$ gives
+
+$
+\frac{r\log a}{4L_0}\ge\frac{r}{32}-1 .
+$
+
+The admissible primes satisfy $r\log p/(4L_0)\le1/2$. The tilted reciprocal sum is at most $Y+16$. The resulting weights sum $r e^{-r/32}P_{j-i}$ over all integer bands up to $\lfloor2L_0\rfloor+1$ and shifts $0\le i\le2r$, where $P$ has parameter $y=Y+16$. Tilting again by $\pm 1/256$ gives the exponential tails.
+
+For the cover, the proof uses the finite difference of $(j-y)jP_j$. This difference equals $(y-(j-y)^2)P_j$, so the total of $(1+(j-y)^2/y)P_j$ is bounded by 2. That same quantity controls the variation and the cost of replacing each block by its maximum. The cover therefore needs only the second moment, even though the stronger tail estimate has a separate formal proof.
+
+The formal proof writes $v=a^2q$ with $q$ squarefree, takes $N=Ba^2$ and enumerates $t=(q,N)$ over the divisors of $N$. Then $q/t$ is coprime to $Nt$. A bound $d(n)\le C_0 n^{1/16}$ leaves a summable majorant proportional to $a^{-3/2}$ for both the block cost and the error after normalization. [Distribution](DivisorIterations/Distribution.lean) combines these bounds and the large-square exception. This proves the local input for the iteration without any assumptions on $K$.
 
 ## 4. Last scale and iteration
 

@@ -1,0 +1,176 @@
+Lean (version 4.35.0-rc2, x86_64-unknown-linux-gnu, commit 11acb17ec6b07a8f9e9173e6845197929540936b, Release)
+Checking DivisorIterations/Orbit.lean
+Checking DivisorIterations/LogStar.lean
+Checking DivisorIterations/Transfer.lean
+Checking DivisorIterations/Excess.lean
+Checking DivisorIterations/Iteration.lean
+Checking DivisorIterations/Mean.lean
+Checking DivisorIterations/Worst.lean
+Checking DivisorIterations/Terminal.lean
+Checking DivisorIterations/Counting.lean
+Checking DivisorIterations/Squares.lean
+Checking DivisorIterations/PrimeSums.lean
+Checking DivisorIterations/Omega.lean
+Checking DivisorIterations/Reduction.lean
+Checking DivisorIterations/Sieve.lean
+Checking DivisorIterations/Inverse.lean
+Checking DivisorIterations/Heavy.lean
+Checking DivisorIterations/Mertens.lean
+Checking DivisorIterations/Rough.lean
+Checking DivisorIterations/SieveSize.lean
+Checking DivisorIterations/Poisson.lean
+Checking DivisorIterations/Rankin.lean
+Checking DivisorIterations/Prefix.lean
+Checking DivisorIterations/Local.lean
+Checking DivisorIterations/Assembly.lean
+Checking DivisorIterations/Blocks.lean
+Checking DivisorIterations/Bands.lean
+Checking DivisorIterations/DivisorBound.lean
+Checking DivisorIterations/Multiplier.lean
+Checking DivisorIterations/Roots.lean
+Checking DivisorIterations/Distribution.lean
+Checking DivisorIterations/ErdosKatai.lean
+Checking DivisorIterations/Tails.lean
+Checking DivisorIterations/Weights.lean
+Checking DivisorIterations/ShortIntervals.lean
+Checking DivisorIterations/Density.lean
+Checking DivisorIterations.lean
+def EK.LocalDistribution : Prop :=
+∃ A X₀,
+  0 ≤ A ∧
+    ∀ (X : ℝ),
+      X₀ ≤ X →
+        ∀ (B : ℕ),
+          1 ≤ B →
+            ↑B ≤ EK.Y X →
+              ∀ (I : Finset ℕ),
+                EK.Window X I →
+                  ∃ G ⊆ I,
+                    (∀ v ∈ G, 2 < EK.tau (B * v)) ∧
+                      ↑(I \ G).card ≤ ↑I.card * A * Real.exp (-Real.log (EK.Y X) / 3) ∧
+                        EK.Cover B (EK.Y X) G (↑B * ↑I.card * A)
+def EK.MeanConjecture : Prop :=
+Filter.Tendsto (fun n => EK.total n / (↑n * ↑(EK.L ↑n))) Filter.atTop (nhds 1)
+EK.short_interval_distribution :
+  ∀ᶠ (X : ℝ) in Filter.atTop,
+    ∃ W,
+      (∀ (j : ℤ), 0 ≤ W j) ∧
+        Summable W ∧
+          ∑' (j : ℤ), W j ≤ EK.weightC ∧
+            (Summable fun j => |W j - W (j - 1)|) ∧
+              ∑' (j : ℤ), |W j - W (j - 1)| ≤ EK.weightC / √(EK.Y X) ∧
+                (∑' (j : ℤ), if EK.Y X / 2 < |↑j - EK.Y X| then W j else 0) ≤ EK.weightC * Real.exp (-EK.Y X / 1024) ∧
+                  ∀ (a h : ℝ),
+                    0 ≤ a →
+                      X ^ (1 / 3) ≤ h →
+                        ∀ (j : ℤ) (S : Finset ℕ),
+                          (∀ u ∈ S, a ≤ ↑u ∧ ↑u ≤ a + h ∧ ↑u ≤ 2 * X ∧ Squarefree u ∧ ↑u.primeFactors.card = j) →
+                            ↑S.card ≤ 4 * EK.localC * h * W j
+EK.local_distribution : EK.LocalDistribution
+EK.density_one {ε : ℝ} (hε : 0 < ε) : Filter.Tendsto (fun n => ↑(EK.atypical ε n).card / ↑n) Filter.atTop (nhds 0)
+EK.uniform_moments {p : ℝ} (hp : 0 < p) :
+  ∃ A,
+    0 < A ∧
+      ∀ᶠ (x : ℝ) in Filter.atTop,
+        ∀ (I : Finset ℕ), EK.Window x I → ∑ n ∈ I, |↑(EK.K n) - ↑(EK.L x)| ^ p ≤ ↑I.card * A * EK.width ↑(EK.L x) ^ p
+EK.real_mean_error : ∃ A, 0 < A ∧ ∀ᶠ (x : ℝ) in Filter.atTop, |EK.total ⌊x⌋₊ / x - ↑(EK.L x)| ≤ A * EK.width ↑(EK.L x)
+EK.real_mean : Filter.Tendsto (fun x => EK.total ⌊x⌋₊ / x / ↑(EK.L x)) Filter.atTop (nhds 1)
+EK.erdos_katai : EK.MeanConjecture
+EK.erdos_katai_explicit :
+  Filter.Tendsto
+    (fun x =>
+      (∑ n ∈ Finset.Icc 2 ⌊x⌋₊, ↑(sInf {j | (fun m => m.divisors.card)^[j] n = 2})) / x /
+        ↑(sInf {j | Real.log^[j] x < 1}))
+    Filter.atTop (nhds 1)
+'EK.first_hit' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EK.K_two_steps' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EK.pair_identity' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EK.square_split' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EK.L_spec' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EK.sieve_inversion' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EK.sieveWeight_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EK.sieve_main_term' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EK.cover_push' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EK.pair_contraction' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EK.worst_uniform' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EK.omega_window' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EK.large_square_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EK.final_scale' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EK.iterate_excess' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EK.moments_of_local' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EK.mean_of_local' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EK.real_mean_error_of_local' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EK.real_mean_of_local' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EK.prime_reciprocals' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EK.rough_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EK.sieveG_lower' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EK.count_rough' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EK.energy_mass' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EK.block_peak' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EK.tilt_sum' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EK.rankin_sum' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EK.assign_prefix' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EK.local_count' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EK.shifted_cover' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EK.fixed_divisor' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EK.divisor_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EK.part_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EK.small_pass' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EK.uniform_pass' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EK.poisson_tails' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EK.regular_weights' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EK.local_real_count' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EK.short_interval_distribution' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EK.density_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EK.local_distribution' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EK.erdos_katai' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EK.uniform_moments' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EK.real_mean_error' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EK.real_mean' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EK.divisor_min' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EK.logarithm_min' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EK.erdos_katai_explicit' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EK.split_preimage' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EK.inverse_count' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EK.heavy_preimage' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EK.perturbed_lower' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EK.perturbed_upper' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EK.choose_peak' depends on axioms: [propext, Classical.choice, Quot.sound]
+OK. 36 files compiled and 54 axiom reports checked.
+replaying DivisorIterations
+replaying DivisorIterations.Weights
+replaying DivisorIterations.ErdosKatai
+replaying DivisorIterations.Inverse
+replaying DivisorIterations.Worst
+replaying DivisorIterations.Squares
+replaying DivisorIterations.Sieve
+replaying DivisorIterations.Density
+replaying DivisorIterations.Counting
+replaying DivisorIterations.Rankin
+replaying DivisorIterations.Mertens
+replaying DivisorIterations.PrimeSums
+replaying DivisorIterations.Assembly
+replaying DivisorIterations.Rough
+replaying DivisorIterations.ShortIntervals
+replaying DivisorIterations.Reduction
+replaying DivisorIterations.Excess
+replaying DivisorIterations.Transfer
+replaying DivisorIterations.Mean
+replaying DivisorIterations.Orbit
+replaying DivisorIterations.Omega
+replaying DivisorIterations.Bands
+replaying DivisorIterations.Terminal
+replaying DivisorIterations.Poisson
+replaying DivisorIterations.Tails
+replaying DivisorIterations.DivisorBound
+replaying DivisorIterations.Prefix
+replaying DivisorIterations.Blocks
+replaying DivisorIterations.Local
+replaying DivisorIterations.Roots
+replaying DivisorIterations.LogStar
+replaying DivisorIterations.Iteration
+replaying DivisorIterations.Distribution
+replaying DivisorIterations.Multiplier
+replaying DivisorIterations.Heavy
+replaying DivisorIterations.SieveSize
+OK. Replayed 36 project modules.
